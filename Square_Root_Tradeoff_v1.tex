@@ -1,0 +1,746 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=30mm,top=29mm,bottom=28mm,headheight=14pt]{geometry}
+\usepackage{fancyhdr,xcolor}
+\definecolor{ink}{RGB}{28,69,96}
+\usepackage[colorlinks=true,allcolors=ink,pdfauthor={Zhou Xinyi},
+pdftitle={The exact NFA-to-DFA trade-off for square root}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape The exact NFA-to-DFA trade-off for square root}
+\fancyhead[R]{\small Zhou Xinyi}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\scd}{\operatorname{sc}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{2pt}
+\allowdisplaybreaks[1]
+\clubpenalty=9000 \widowpenalty=9000
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries The exact NFA-to-DFA trade-off for square root\par}
+\vspace{12pt}
+{\large Zhou Xinyi}\\[3pt]
+Nanjing University
+\end{center}
+\begin{abstract}
+We determine the largest number of states required by a complete DFA for
+$\sqrt L=\{w:ww\in L\}$ when $L$ is given by an $n$-state NFA with one
+initial state and the alphabet may grow with $n$. We classify prefix
+relations by their behavior under continuation and count the classes for
+each choice of final states. The all-final lower bound of Hospod\'ar,
+Jir\'asek, Jir\'askov\'a and \v Sebej exceeds $2^{n^2-1}$ for every $n$.
+It is exact for $n\le5$ and strictly suboptimal for every $n\ge6$.
+The first discrepancy is $546\,687\,875$ states. We give a uniform
+estimate for the relative loss from $2^{n^2}$. Combined with a bound of
+Matveev, it yields the unique optimal number of final states other than
+the initial state for all sufficiently large $n$.
+\end{abstract}
+\noindent\textbf{Keywords.} State complexity, square root, nondeterministic automata, binary relations.
+
+\section{Introduction}
+Suppose an automaton reads a word $w$ once and must decide whether a
+second automaton would accept $ww$. The set of states reached after one
+copy of $w$ gives only part of the information needed to process the
+second copy. One can store the entire action of $w$ as a binary relation.
+Which entries can a continuation actually detect?
+
+Write $\scd(K)$ for the number of states of a minimal complete DFA for
+$K$. Let $M_n$ be the maximum of $\scd(\sqrt L)$ over languages $L$
+recognized by an $n$-state NFA with a single initial state. The finite
+alphabet may depend on $n$. Hospod\'ar et al.~\cite{H} obtained
+\begin{equation}\label{old}
+ B_n:=\sum_{a=0}^n\binom na\bigl(1+(2^a-1)2^{n-a}\bigr)^{n-1}
+ \ \le\ M_n\ \le\ 2^{n^2}.
+\end{equation}
+Their witness makes every state final. We study two questions suggested
+by their extended manuscript~\cite[Secs.~7--8]{HM}. Is $B_n$ exact?
+Does $B_n$ reach at least half of the upper bound?\footnote{The
+conjecture in Section~8 of the author-uploaded version says
+\emph{square}. We interpret it as referring to \emph{square root} in
+view of Theorem~20, Table~1 and the exponent $n^2-1$ there. Square
+already has a tight bound in that version. The numbering and wording
+in this note refer only to~\cite{HM}.}
+
+The answer to the first question changes at $n=6$. Making just one
+noninitial state nonfinal can then increase the count from
+$36\,203\,087\,831$ to $36\,749\,775\,706$. We prove that this change
+improves the bound for every $n\ge6$. The second question has an
+affirmative answer for all $n$.
+
+For comparison, the DFA-to-DFA complexity is $n^n-\binom n2$
+\cite[Theorem~3]{C}. For nondeterministic output, Onishchenko
+\cite[Theorems~2--3]{O} states an $n^3$ upper bound and a matching lower
+bound for $n\ge6$ in a model allowing multiple initial states.
+Here the output is deterministic throughout.
+
+The key step is to delete all entries of a prefix relation that no
+continuation can detect. For the full alphabet each residual has a least representative,
+and suffix relations with at most two edges distinguish any two of
+these representatives. We count the representatives in Section~2,
+compare them with the all-final construction in Section~3 and optimize
+the final set in Section~4. Section~5 asks how much of the maximum is
+attainable with a limited alphabet.
+
+\newpage
+\section{The exact formula}
+Fix a set $Q$ of $n\ge1$ states, an initial state $s\in Q$, and a
+nonempty final set $F\subseteq Q$. Separate the initial row from all
+other rows, whether or not $s$ is final. Write
+\[
+ P=F\setminus\{s\},\qquad U=Q\setminus(P\cup\{s\}),\qquad
+ m=|P|,\quad t=|U|=n-1-m .
+\]
+For $1\le a\le n$ and $0\le j\le a$ put
+$d_{a,j}=1+(2^{a-j}-1)2^{n-a}$. We use $0^0=1$.
+
+\begin{theorem}\label{main}
+For fixed $Q,s,F$ with $F\ne\varnothing$, the maximum of
+$\scd(\sqrt L)$ over all alphabets and transition functions is
+\begin{equation}\label{formula}
+ C_{n,m}=1+\sum_{a=1}^n\binom na
+ \sum_{j=0}^a\binom aj(1-2^t)^j\,2^{t(n-j)}d_{a,j}^{\,m}.
+\end{equation}
+The alphabet consisting of all binary relations on $Q$ attains this
+value. In particular,
+\[
+ M_n=\max_{0\le m\le n-1}C_{n,m},\qquad C_{n,n-1}=B_n.
+\]
+\end{theorem}
+For $m>0$ the answer is unchanged if we toggle the final status of $s$.
+For $m=0$ the nonemptiness assumption forces $F=\{s\}$. The excluded
+case $F=\varnothing$ gives the empty language and one DFA state.
+
+\subsection{Relations and residual languages}
+Our NFAs have transition functions $Q\times\Sigma\to2^Q$ with empty
+images allowed and no $\varepsilon$-transitions. Write $R(x)$ for the
+row of a relation $R$ at $x$, and compose from left to right, so that
+$(RT)(x)=\bigcup_{y\in R(x)}T(y)$. The relation $R_u$ of a word $u$
+satisfies $R_{uv}=R_uR_v$, with $R_\varepsilon$ the identity.
+
+Let $\mathcal B$ be the set of all relations on $Q$ and
+$\mathcal T=\{R_w:w\in\Sigma^*\}$. For $R,T\in\mathcal B$ define
+\[
+ f_R(T)=\ind\{(RTRT)(s)\cap F\ne\varnothing\}.
+\]
+For a prefix $u$ and suffix $v$, we have $uv\in\sqrt L$ precisely when
+$f_{R_u}(R_v)=1$. The Myhill--Nerode theorem therefore gives
+\begin{equation}\label{residual}
+ \scd(\sqrt L)=\bigl|\{f_R|_{\mathcal T}:R\in\mathcal T\}\bigr|
+ \le\bigl|\{f_R:R\in\mathcal B\}\bigr|.
+\end{equation}
+For the full relation alphabet of~\cite{HM}, a letter $R$ sends each
+$x$ to $R(x)$. Every relation is available both as a prefix and as a
+suffix. Hence $\mathcal T=\mathcal B$ and equality holds.
+
+The input witness itself needs $n$ NFA states. Fix $h\in F$ and take
+letters $u_i=\{(s,i)\}$ and $v_i=\{(i,h)\}$ for $i\in Q$. Then
+$u_i v_j\in L$ exactly when $i=j$. In any NFA for $L$, accepting runs on
+the $n$ diagonal words must use distinct states after the first letter.
+Otherwise two runs could be spliced to accept an off-diagonal word.
+
+\subsection{A canonical representative}
+Put $A=R(s)$. A positive test $f_R(T)=1$ is equivalent to a path
+\begin{equation}\label{run}
+ s\xrightarrow{R}x\xrightarrow{T}y\xrightarrow{R}z
+ \xrightarrow{T}h,\qquad x\in A,\quad h\in F .
+\end{equation}
+Such a path uses at most two edges of $T$. In particular, if any $T$
+separates $R$ from $R'$, restricting $T$ to the edges of an accepting
+path preserves acceptance on one side and cannot create it on the other.
+
+For $A\ne\varnothing$ set
+\[
+ D_y=R(y)\cap A\quad(y\in P),\qquad
+ H=A\cap\bigcap_{h\in F}R(h)=\bigcap_{y\in P}D_y .
+\]
+The last intersection is relative to $A$, so it equals $A$ if
+$P=\varnothing$. Define a relation $N(R)$ by
+\begin{equation}\label{normal}
+ N(R)(y)=
+ \begin{cases}
+ A & y=s,\\
+ A & y\in P,\ D_y=A,\\
+ R(y)& y\in P,\ D_y\ne A,\\
+ R(y)\setminus H & y\in U .
+ \end{cases}
+\end{equation}
+If $A=\varnothing$, set $N(R)=\varnothing$. This map deletes entries
+only. It preserves $A$ and, when $A$ is nonempty, every $D_y$ and $H$.
+In particular $N(N(R))=N(R)$.
+
+\begin{lemma}\label{record}
+For $R,R'\in\mathcal B$, the following are equivalent:
+\[
+ N(R)=N(R')\quad\Longleftrightarrow\quad f_R=f_{R'}
+ \quad\Longleftrightarrow\quad
+ f_R(T)=f_{R'}(T)\text{ for every }T\text{ with }|T|\le2.
+\]
+Moreover, $N(R)$ is the unique least member under inclusion of its
+equivalence class.
+\end{lemma}
+
+\begin{proof}
+\emph{Deletion preserves acceptance.}
+Since $N(R)\subseteq R$, it suffices to show that every positive test
+remains positive. When $A=\varnothing$ there is no accepting path.
+Otherwise the first $R$-edge of~\eqref{run} survives. If the second
+$R$-edge is deleted there are two possibilities.
+
+If $y\in P$ and $D_y=A$, then $x\in N(R)(y)$ and $y\in F$.
+Reuse the edge $(x,y)$ to get
+\[
+ s\xrightarrow{N(R)}x\xrightarrow{T}y\xrightarrow{N(R)}x
+ \xrightarrow{T}y .
+\]
+If $y\in U$ and $z\in H$, then $z\in A$ and $z\in N(R)(h)$:
+for $h=s$ this follows from $z\in A$, and otherwise from $z\in D_h$.
+Reuse $(z,h)$ to get
+\[
+ s\xrightarrow{N(R)}z\xrightarrow{T}h\xrightarrow{N(R)}z
+ \xrightarrow{T}h .
+\]
+Thus $f_R=f_{N(R)}$. Equal representatives give equal functions,
+which of course agree on all the indicated tests.
+
+\emph{Recovery from tests.}
+Suppose the two functions agree on the tests of size at most two. We
+recover the following data in order, making each choice from information
+already common to the two relations. Fix $h_0\in F$.
+
+\smallskip
+\noindent\textit{(i) The initial row.}
+For $x\in Q$, take $T=\{(x,s),(x,h_0)\}$. Its only source is $x$,
+and if $x\in A$ the first edge can return to $s$ before the second
+copy of $R$. The answer is $\ind\{x\in A\}$, including when $h_0=s$
+and the edges coincide. If $A=\varnothing$, recovery is complete.
+
+\smallskip
+\noindent\textit{(ii) Final rows on $A$.}
+For $y\in P$ and $x\in A$, the singleton $\{(x,y)\}$ tests
+$x\in D_y$: the only possible path uses the edge twice. These tests
+also determine $H$.
+
+\smallskip
+\noindent\textit{(iii) Final rows outside $A$.}
+If $D_y\ne A$, choose $x\in A\setminus D_y$. For $z\notin A$ use
+$T=\{(x,y),(z,h_0)\}$. Only the first edge can start the test, and
+it cannot be reused because $x\notin R(y)$. The answer is exactly
+$\ind\{z\in R(y)\}$, even if $h_0=y$. When $D_y=A$ the canonical row
+is already known.
+
+\smallskip
+\noindent\textit{(iv) Nonfinal rows other than the initial row.}
+Fix $y\in U$, $z\notin H$ and $x\in A$. For $z\notin A$, set $h=h_0$.
+For $z\in A\setminus H$, choose $h\in P$ with $z\notin D_h$, which
+exists by the definition of $H$. Use $T=\{(x,y),(z,h)\}$.
+Only $(z,h)$ can finish, since $y$ is nonfinal. It cannot be used
+twice, since either $z\notin A$ or $z\notin R(h)$. Thus the answer is
+$\ind\{z\in R(y)\}$, also when $z=x$.
+
+This recovers every row of~\eqref{normal}. Finally $N(R)$ belongs to
+the class of $R$ and is contained in every $R'$ of that class, since
+$N(R)=N(R')\subseteq R'$.
+\end{proof}
+
+\subsection{Counting the representatives}
+\begin{proof}[Proof of Theorem~\ref{main}]
+By Lemma~\ref{record} and~\eqref{residual}, it suffices to count the
+fixed points of $N$. Fix $A$ of size $a>0$. A row indexed by $y\in P$
+has $2^{n-a}$ choices outside $A$ for each proper subset $D_y\subsetneq A$,
+and one choice when $D_y=A$. If $J\subseteq A$ of size $j$ must lie
+in $D_y$, there are $2^{a-j}-1$ proper subsets available. Hence
+$d_{a,j}^m$ tuples of canonical final rows satisfy $J\subseteq H$.
+
+For any such tuple with intersection $H$, each of the $t$ rows in $U$
+can be any subset of $Q\setminus H$. These choices leave the final rows
+and $H$ unchanged, so every resulting matrix is canonical. Expand
+\[
+ 2^{t(n-|H|)}
+ =2^{tn}\prod_{z\in H}\bigl(1+(2^{-t}-1)\bigr)
+ =\sum_{J\subseteq H}2^{t(n-|J|)}(1-2^t)^{|J|}.
+\]
+Interchanging the sums over tuples and $J\subseteq A$ yields the inner
+sum in~\eqref{formula}. There are $\binom na$ choices of $A$, and
+$A=\varnothing$ contributes the zero relation alone. Every $m$ is
+realized by taking $s$ final and choosing $m$ other final states.
+For $t=0$ only $j=0$ contributes and we recover~\eqref{old}.
+\end{proof}
+
+As a boundary check, for $m=0$ we have $H=A$ and hence
+$C_{n,0}=1+\sum_{a=1}^n\binom na 2^{(n-1)(n-a)}$.
+For $n=1$ this gives $M_1=2$. Formula~\eqref{formula} needs
+$O(n^3)$ integer arithmetic operations for all $m$ together: tabulate
+the binomial coefficients, the powers of two, and the successive powers
+of $d_{a,j}$ and $1-2^t$. This is an arithmetic count, with no
+constant-time assumption about bit operations.
+
+\paragraph{A count with nonnegative terms.}
+For fixed $A$, let $v_i(h)$ count tuples of the first $i$ canonical
+final rows with intersection size $h$ inside $A$. Start with
+$v_0(h)=\ind\{h=a\}$. For $0\le j\le a$,
+\begin{equation}\label{rec}
+ v_{i+1}(j)=\sum_{h=j}^a v_i(h)
+ \left[\left(\binom hj2^{a-h}-\ind\{j=h\}\right)2^{n-a}
+ +\ind\{j=h\}\right].
+\end{equation}
+Indeed, the next row chooses $j$ elements of the current intersection
+and an arbitrary subset of its complement in $A$. The full subset $A$
+occurs once when $j=h$ and must have weight one. The contribution for
+this fixed $A$ is $\sum_j v_m(j)2^{t(n-j)}$. This gives a second way
+to check small values without alternating sums.
+
+\section{Where the all-final construction fails}
+\begin{theorem}\label{threshold}
+For every $n\ge1$, $B_n>2^{n^2-1}$. Moreover, $M_n=B_n$ exactly for
+$1\le n\le5$. For every $n\ge6$, $C_{n,n-2}>B_n$.
+\end{theorem}
+
+\paragraph{The first counterexample.}
+Take $Q=\{1,\ldots,6\}$, $s=1$, $F=\{1,\ldots,5\}$ and all relations
+as letters. For each fixed $A$ of size $a>0$, write $b_a$ for the all-final count
+and $c_a$ for the count with five final states. Then
+\[
+ b_a=d_{a,0}^5,\qquad c_a=\sum_{j=0}^a(-1)^j\binom aj 2^{6-j}d_{a,j}^4.
+\]
+For example, $c_1=64\cdot33^4-32$. The full subtraction is as follows.
+\begin{center}\small
+\begin{tabular}{crrr}
+\toprule
+$a$ & $b_a$ & $c_a$ & $\binom6a(c_a-b_a)$\\
+\midrule
+1 & 39\,135\,393 & 75\,898\,912 & $220\,581\,114$\\
+2 & 282\,475\,249 & 363\,601\,936 & $1\,216\,900\,305$\\
+3 & 601\,692\,057 & 638\,398\,984 & $734\,138\,540$\\
+4 & 844\,596\,301 & 798\,323\,716 & $-694\,088\,775$\\
+5 & 992\,436\,543 & 868\,335\,682 & $-744\,605\,166$\\
+6 & 1\,073\,741\,824 & 887\,503\,681 & $-186\,238\,143$\\
+\midrule
+\multicolumn{3}{r}{Net increase} & $546\,687\,875$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The gain comes from small $A$. A final row often covers such a set,
+making all its outside entries invisible. A nonfinal row retains them.
+For instance, take $A=\{1\}$ and $R(6)=\{1\}$. Adding $2$ to $R(6)$
+leaves the all-final representative unchanged. With state $6$ nonfinal, the
+test $\{(1,6),(2,1)\}$ accepts exactly after the addition.
+
+\begin{proof}[Proof of Theorem~\ref{threshold}]
+For clarity we give the small cases by direct substitution in~\eqref{formula}.
+The entries in each row are ordered by $m$, starting at zero.
+\begin{center}\small
+\begin{tabular}{cl}
+\toprule
+$n$ & $(C_{n,0},\ldots,C_{n,n-1})$\\
+\midrule
+1 & $2$\\
+2 & $6,\ 11$\\
+3 & $62,\ 238,\ 287$\\
+4 & $2\,466,\ 22\,370,\ 31\,522,\ 33\,695$\\
+5 & $371\,282,\ 8\,372\,050,\ 14\,389\,394,\ 16\,858\,786,\ 17\,062\,847$\\
+6 & $217\,726\,146,\ 12\,557\,179\,586,\ 26\,527\,982\,146,$\\
+  & $\quad 34\,369\,972\,322,\ 36\,749\,775\,706,\ 36\,203\,087\,831$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the next three sizes we compare two constructions. The second column
+uses~\eqref{old} and the third uses~\eqref{formula} with $t=1$.
+\begin{center}\small
+\begin{tabular}{crr}
+\toprule
+$n$ & $B_n$ & $C_{n,n-2}$\\
+\midrule
+7 & $314\,611\,448\,356\,487$ & $322\,999\,172\,348\,938$\\
+8 & $11\,038\,358\,512\,603\,467\,455$ & $11\,364\,441\,550\,764\,478\,882$\\
+9 & $1\,550\,451\,074\,286\,582\,406\,643\,327$ & $1\,593\,949\,322\,272\,104\,071\,754\,466$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $C_{n,n-2}$ need not equal $M_n$. These sums suffice for $n\le9$.
+
+Now let $n\ge10$. Choose $A$ uniformly among subsets of $Q$ and put
+$a=|A|$, $X=2^{-a}$, $u=1-X+2^{-n}$ and $r=(3/4)^n$. By the
+binomial theorem, $\E X=r$ and $\E X^2=(5/8)^n$.
+For $a>0$, $u=d_{a,0}/2^n$. At $a=0$, $u=2^{-n}$, so the
+empty-set term in the following identity is exactly $2^{-n^2}$:
+\[
+ \frac{B_n}{2^{n^2}}=\E u^{n-1}
+ \ \ge\ (1-r+2^{-n})^{n-1}\ \ge\ (1-r)^{n-1}.
+\]
+The first inequality is Jensen's. For $n=10$, $r<1/16$ and
+$(15/16)^9>1/2$. To see that $(1-r)^{n-1}$ increases thereafter, note
+that $\log(1-z)/z$ is decreasing on $(0,1)$ by concavity. Thus as $r$
+decreases the base $(1-r)^{1/r}\in(0,1)$ increases, while the exponent
+$(n-1)r$ decreases.
+
+For the strict improvement put $m=n-2$. Given nonempty $A$, choose
+$m$ canonical final rows independently and uniformly from their
+$d_{a,0}$ choices. Denote expectation under this distribution by $\E_A$.
+For each $z\in A$ the probability of $z\in H$ is
+$(d_{a,1}/d_{a,0})^m\le2^{-m}$, since
+$d_{a,0}-2d_{a,1}=2^{n-a}-1\ge0$. The nonfinal row retains a fraction
+$2^{-|H|}$ of its possibilities, so
+\[
+ 1-\E_A 2^{-|H|}\le\tfrac12\E_A|H|\le a2^{-m-1}.
+\]
+Here $1-2^{-k}\le k/2$ for every nonnegative integer $k$.
+
+For this fixed $A$ the two counts are $d_{a,0}^m 2^n\E_A2^{-|H|}$
+and $d_{a,0}^{m+1}$. The empty-set counts cancel. Divide the fixed-set
+differences by $2^{n(n-1)}$ and average over all $2^n$ sets $A$ to get
+\begin{align*}
+ \frac{C_{n,n-2}-B_n}{2^{n^2}}
+ &=\E\bigl[\ind\{a>0\}u^m(\E_A2^{-|H|}-u)\bigr]\\
+ &\ge \E\bigl[\ind\{a>0\}u^m(1-u)\bigr]-n2^{-n}\\
+ &\ge \E\bigl[X(1-X)^m\bigr]-(n+1)2^{-n}\\
+ &\ge r\bigl(1-(5/6)^n\bigr)^{n-2}-(n+1)2^{-n}.
+\end{align*}
+The integrand on the first line is defined to be zero at $a=0$.
+The first error is bounded by $2^{-m-1}\E a=n2^{-n}$ because $u\le1$.
+Next use $1-u=X-2^{-n}$ and $u\ge1-X$. The term $X(1-X)^m$ vanishes at
+$a=0$. Finally apply Jensen's inequality to $(1-X)^m$ under the
+probability measure with density $X/r$. The mean of $X$ under this
+measure is $\E X^2/r=(5/6)^n$.
+
+Dividing the last bound by $r$, it suffices to compare
+$(1-(5/6)^n)^{n-2}$ with $(n+1)(2/3)^n$. At $n=10$ the former
+exceeds $(5/6)^8>1/5$ and the latter is below $1/5$. The latter
+decreases, and the former increases by the same concavity argument,
+since $(n-2)(5/6)^n$ decreases for $n\ge10$.
+\end{proof}
+
+\section{Optimizing the number of final states}
+A final row that strictly contains $A$ loses its outside entries.
+A column common to $A$ and all final rows forces zeros in the
+nonfinal rows of a canonical relation. We quantify the competing
+effects by counting matrices that violate at least one of these rules.
+
+\begin{theorem}\label{asymptotic}
+Put $r=(3/4)^n$, $\alpha=\log_2(4/3)$,
+$x_n=\log_2(n/(4r))=\alpha n+\log_2 n-2$ and $k_n=\lceil x_n\rceil$.
+For every maximizer $m_n$ of~\eqref{formula},
+\[
+ x_n-o(1)\le m_n\le x_n+1+o(1).
+\]
+Moreover,
+\begin{equation}\label{deficit}
+ 1-\frac{M_n}{2^{n^2}}
+ =r\bigl(k_n+2^{1+x_n-k_n}+o(1)\bigr)
+ \sim \alpha n(3/4)^n .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Choose $R$ uniformly from the $2^{n^2}$ relations, so its entries are
+independent fair bits. By Lemma~\ref{record}, the loss
+$L_m=1-C_{n,m}/2^{n^2}$ is exactly $\Prb\{N(R)\ne R\}$. In this proof
+the rows of $R$ are sampled before any deletion.
+
+\paragraph{Step 1. A uniform error bound.}
+Consider the events
+\begin{align*}
+ E_y&=\{A\subsetneq R(y)\} &&(y\in P),\\
+ G_z&=\{z\in A,\ z\in R(y)\text{ for every }y\in P,\
+                        z\in R(u)\text{ for some }u\in U\} &&(z\in Q).
+\end{align*}
+When $A\ne\varnothing$, their union is exactly the event that a
+deletion occurs in~\eqref{normal}. When $A=\varnothing$ there can be
+additional deletions. Thus for the number $Z$ of these events that occur,
+\begin{equation}\label{bad}
+ 0\le L_m-\Prb\{Z\ge1\}\le2^{-n}.
+\end{equation}
+Conditionally on $A$, a final row contains $A$ with probability
+$2^{-a}$ and equals it with probability $2^{-n}$. For a given column
+the initial entry and all entries in $P$ must be one, with at least
+one further one in $U$. Consequently
+\begin{align*}
+ \E Z&=m(r-2^{-n})+n2^{-m-1}(1-2^{-t})\\
+ &=g(m)-(m+n)2^{-n},
+ &g(m)&=mr+\tfrac n2\,2^{-m}.
+\end{align*}
+Bonferroni's inequalities give
+$0\le\E Z-\Prb\{Z\ge1\}\le\E\binom Z2$.
+Two distinct row events require both rows to contain $A$, with
+conditional probability at most $2^{-2a}$. Two distinct column events
+require both columns to be one on $P$, with probability at most $2^{-2m}$.
+For a row and a column, condition on $A$. If $z\notin A$ the intersection
+is empty. Otherwise $a+m-1$ distinct entries in the rows of $P$ must
+be one, because the entry $(y,z)$ is shared. Hence
+\[
+ \E\binom Z2\le
+ \binom m2(5/8)^n+\binom n2 2^{-2m}+2mn\,2^{-m}r .
+\]
+Set $\ell=\lceil3n/10\rceil$. Combining these bounds for
+$\ell\le m\le n-1$ gives
+\begin{align}
+ \frac{|L_m-g(m)|}{r}
+ &\le (2n+1)(2/3)^n+\tfrac{n^2}{2}(5/6)^n \notag\\
+ &\quad+\tfrac{n^2}{2}\bigl((4/3)2^{-3/5}\bigr)^n
+       +2n^2(2^{-3/10})^n
+ =:\eta_n .\label{error}
+\end{align}
+Each base is strictly below one. In particular $\eta_n=O(n^2\rho^n)$
+for $\rho=(4/3)2^{-3/5}<1$, independently of $m$.
+
+\paragraph{Step 2. Excluding the boundary.}
+Since $3/10<\alpha<1$, we have $\ell<k_n<n-1$ for large $n$.
+At $k_n$ the second term of $g$ lies between $r$ and $2r$, so
+$L_{k_n}/(nr)\to\alpha$. For all $m\le\ell$ and sufficiently large $n$,
+$t\ge1$. The event $G_z$ for a single fixed column forces deletion
+and gives the uniform lower bound
+\[
+ \frac{L_m}{nr}\ge\frac{2^{-m-2}}{nr}
+ \ge\frac{2^{(\alpha-3/10)n}}{8n}\longrightarrow\infty .
+\]
+At the other endpoint~\eqref{error} gives $L_{n-1}/(nr)\to1>\alpha$.
+Thus every minimizer of $L_m$ has both neighbors in the range
+of~\eqref{error}.
+
+\paragraph{Step 3. Integer minimization.}
+A direct subtraction gives
+\begin{equation}\label{diff}
+ g(m+1)-g(m)=r(1-2^{x_n-m}).
+\end{equation}
+Hence $k_n$ minimizes $g$ on the integers. Comparing $L_{m_n}$ with
+$L_{m_n+1}$ and $L_{m_n-1}$, respectively, yields
+\[
+ 2^{x_n-m_n}\le1+2\eta_n,\qquad
+ 2^{x_n-m_n+1}\ge1-2\eta_n .
+\]
+Taking logarithms proves the location bounds. Since
+$g(k_n)-r\eta_n\le L_{m_n}\le L_{k_n}\le g(k_n)+r\eta_n$,
+substitution gives~\eqref{deficit}.
+\end{proof}
+
+\newpage
+\subsection{An eventual rounding rule}
+Theorem~\ref{asymptotic} leaves a possible ambiguity when $x_n$ is very
+close to an integer. An exponentially small error alone does not resolve
+that ambiguity. We now use a lower bound for a nonzero linear form in
+logarithms. Only the following corollary needs this number-theoretic input.
+
+\begin{corollary}\label{round}
+For all sufficiently large $n$, there is a unique maximizing value of
+$m$, namely
+\[
+ m_n=\left\lceil n\log_2(4/3)+\log_2 n-2\right\rceil .
+\]
+Uniqueness concerns $|F\setminus\{s\}|$. The initial state may have
+either final status.
+\end{corollary}
+\begin{proof}
+For $\ell\le m\le n-2$ put
+\[
+ \Lambda=(x_n-m)\log 2=\log n+(2n-2-m)\log 2-n\log 3 ,
+\]
+where $\log$ is natural. The equality $\Lambda=0$ would imply
+$n2^{2n-2-m}=3^n$, impossible by parity. Matveev's bound
+\cite[Corollary~2.3]{M}, with the parameter $B^*$ of his equation (1.4),
+gives an absolute $c>0$ such that
+\[
+ |\Lambda|\ge \exp\bigl(-c(1+\log n)^2\bigr).
+\]
+Indeed, the field is $\mathbb Q$, the three integers are $n,2,3$,
+and their logarithmic heights are $\log n,\log 2,\log 3$.
+We may take the three height parameters to be $1+\log n,1,2$ and
+$B^*\le2n$. For these choices, the cited lower bound on
+$\log|\Lambda|$ has the form $-C(1+\log n)\cdot 1\cdot 2(1+\log B^*)$
+for an absolute $C$. It does not require multiplicative independence.
+
+For real $v$, $|e^v-1|\ge e^{-1}\min\{|v|,1\}$ by the mean value
+theorem on $[-1,1]$ and monotonicity outside. It follows uniformly that
+\[
+ |1-2^{x_n-m}|\ge e^{-1-c(1+\log n)^2}>2\eta_n
+\]
+for all sufficiently large $n$, since $\eta_n$ decays exponentially.
+By~\eqref{error} and~\eqref{diff}, every successive difference of
+$L_m$ on $[\ell,n-1]$ has the sign of $1-2^{x_n-m}$. The sequence
+decreases strictly up to $k_n$ and increases strictly thereafter.
+Step~2 above excludes the remaining indices.
+\end{proof}
+The corollary gives no small numerical threshold. For instance, at
+$n=7$ the ceiling gives $4$ whereas~\eqref{formula} is maximized at $5$.
+For any particular $n$ one can always use Theorem~\ref{main}.
+
+\section{Alphabet size}
+For $b\ge1$ let $M_n(b)$ be the same maximum with at most $b$ letters.
+Put $D_n=2^{n^2}/(n!)^2$ and denote the least alphabet size attaining
+$M_n$ by $\beta_n$. We separate the elementary construction from the
+external estimate needed for the converse.
+
+Identify relations with Boolean matrices. Call a nonpermutation matrix
+\emph{prime} if in every Boolean factorization into two square matrices
+of order $n$ at least one factor is a permutation. Let $\epsilon_n$
+be the fraction of all matrices outside this prime set, including
+permutations. Write $d_n$ for the number of orbits under independent
+row and column permutations.
+
+\begin{theorem}\label{alph}
+For $n\ge2$ and every $b\ge1$, with $(x)_+=\max\{x,0\}$,
+\begin{equation}\label{finite}
+ \frac{M_n}{2^{n^2}}\min\left\{1,\frac{(b-5)_+}{d_n}\right\}
+ \ \le\ \frac{M_n(b)}{2^{n^2}}\
+ \le\ \min\left\{1,\frac b{D_n}+\epsilon_n\right\}.
+\end{equation}
+Also $\beta_n\le d_n+1$ and $d_n\sim D_n$.
+\end{theorem}
+\newpage
+\begin{proof}
+\emph{Upper bound.}
+We adapt the factorization argument in Shitov's
+proof of~\cite[Corollary~22]{S} for generators of the full Boolean
+matrix monoid. Here only the reachable prime matrices need be counted.
+
+A relation induces a union-preserving self-map of $2^Q$. An invertible
+relation induces an order isomorphism, since its inverse is also
+order-preserving. Such an isomorphism permutes the singletons, so the
+units are precisely the permutations. In a finite monoid, $ab=1$
+implies that left multiplication by $a$ is surjective, hence injective,
+so $ba=1$. It follows that factors of a unit are units.
+
+A word representing a prime contains exactly one nonunit letter
+occurrence. A product of units is a unit, and a cut between two
+nonunit occurrences would factor the prime into two nonunits.
+Consequently a reachable prime has the form $P_1 R P_2$, where $R$
+is a single letter and $P_1,P_2$ are permutations. Each letter thus
+accounts for at most $(n!)^2$ primes, even if all permutations are
+available. There are at most $b(n!)^2+\epsilon_n2^{n^2}$ reachable
+relations. Apply~\eqref{residual}.
+
+\emph{Lower bound.}
+Fix $s,F$ attaining $M_n$ in Theorem~\ref{main}. Assign each orbit
+the number of canonical relations it contains as its weight.
+Canonicality need not be invariant under the group action. The weights
+sum to $M_n$, since every canonical matrix lies in exactly one orbit.
+
+The lower bound is trivial for $b\le5$. Otherwise reserve two letters
+for a full cycle and a transposition of adjacent points on it. Their
+powers and products give all permutations. There are five orbits of
+tests of size at most two. Three consist of two-edge relations, with a
+common source, a common target, or neither. Reserve one letter for each
+of these three orbits. Independent permutations on either side then
+give all two-edge relations. For distinct $i,j\in Q$ we have
+\[
+ \{(i,i),(i,j)\}\,\{(i,j),(j,j)\}=\{(i,j)\},
+ \qquad \{(i,j)\}^2=\varnothing .
+\]
+This supplies representatives of the other two orbits and hence all
+tests in Lemma~\ref{record}. Counting coincident letters just once
+can only reduce the cost.
+
+Choose the $q=\min\{b-5,d_n\}$ heaviest orbits, breaking ties arbitrarily.
+For each chosen orbit add one representative only if it is not yet
+represented. Even with no overlap this costs at most $5+q\le b$
+letters. All matrices of these orbits are reachable, by multiplying
+on either side by permutations. Their combined weight is at least
+$qM_n/d_n$ by averaging. Distinct canonical relations counted by this
+weight are distinguished by the reserved tests, proving~\eqref{finite}.
+The permutation matrices form one orbit. Taking one letter for each
+of the other $d_n-1$ orbits and two permutation generators gives the
+full monoid, so $\beta_n\le d_n+1$.
+
+\emph{Orbit count.}
+We give a direct estimate (cf.~\cite[Lemma~21]{S}). A permutation
+pair moving $i$ rows and $j$ columns moves $n(i+j)-ij\ge n(i+j)/2$
+cells. Its moved cells have orbits of size at least two. A fixed matrix
+must be constant on each such orbit, so a uniform matrix is fixed with
+probability at most $2^{-n(i+j)/4}$. At most $n^{i+j}$ permutation
+pairs have these support sizes. For $n\ge17$, we have
+$v_n=n2^{-n/4}<1$: indeed, $v_{17}<1$ and
+$v_{n+1}/v_n=(1+1/n)2^{-1/4}<1$ for $n\ge6$. Writing $v=v_n$ and
+extending the finite sum over support sizes to all $i,j\ge0$ with
+$i+j>0$, Burnside's lemma gives
+\[
+ 1\le\frac{d_n}{D_n}
+ \le 1+\sum_{\substack{i,j\ge0\\i+j>0}}v^{i+j}
+ =(1-v)^{-2}=1+o(1).
+\]
+\end{proof}
+
+\newpage
+\begin{corollary}\label{alphaasym}
+Using Shitov's prime-density theorem~\cite[Theorem~19]{S}, we obtain
+\[
+ \sup_{b\ge1}\left|
+ \frac{M_n(b)}{2^{n^2}}-\min\{1,b/D_n\}\right|\longrightarrow0,
+ \qquad \beta_n\sim D_n .
+\]
+\end{corollary}
+\begin{proof}
+By Theorem~19 of Shitov's preprint, a fraction $1-o(1)$
+of all Boolean matrices are prime. Excluding permutations costs at most
+$n!/2^{n^2}=o(1)$, so $\epsilon_n=o(1)$. This is the only use of the
+prime-density theorem. Since $d_n\ge D_n$, the shortfall of the left
+side of~\eqref{finite} from $\min\{1,b/D_n\}$ is bounded by
+\[
+ \left(1-\frac{M_n}{2^{n^2}}\right)
+ +\left(1-\frac{D_n}{d_n}\right)+\frac5{d_n}=o(1).
+\]
+Indeed, changing the denominator costs at most $1-D_n/d_n$,
+as seen by splitting at $b=D_n$, and reserving five letters costs
+at most $5/d_n$. The upper error is at most $\epsilon_n$.
+Finally~\eqref{finite} gives
+\[
+ \frac{M_n}{2^{n^2}}-\epsilon_n\le\frac{\beta_n}{D_n}
+ \le\frac{d_n+1}{D_n}.
+\]
+Both sides tend to one by Theorems~\ref{asymptotic} and~\ref{alph}.
+\end{proof}
+
+The error in Corollary~\ref{alphaasym} is additive on the scale
+$2^{n^2}$. For a fixed binary alphabet this yields only
+$M_n(2)=o(2^{n^2})$. Determining the order of $M_n(2)$ remains a
+separate question.
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{C}
+P.~Caron, E.~Hamel-De Le Court, J.-G.~Luque and B.~Patrou.
+New tools for state complexity.
+\emph{Discrete Mathematics \& Theoretical Computer Science}
+\textbf{22}(1), article 9 (2020).
+\doi{10.23638/DMTCS-22-1-9}.
+
+\bibitem{H}
+M.~Hospod\'ar, J.~Jir\'asek, G.~Jir\'askov\'a and J.~\v Sebej.
+Operational complexity: NFA-to-DFA trade-off.
+\emph{Information and Computation} \textbf{307}, 105369 (2025).
+\doi{10.1016/j.ic.2025.105369}.
+
+\bibitem{HM}
+M.~Hospod\'ar, J.~Jir\'asek, G.~Jir\'askov\'a and J.~\v Sebej.
+\href{https://www.researchgate.net/publication/371848480_Operational_Complexity_NFA-to-DFA_Trade-Off}{Operational complexity: NFA-to-DFA trade-off}.
+Author-uploaded extended manuscript, 23 April 2024, Sections 7--8,
+Theorem 20 and Table 1. Numbering refers to this version.
+
+\bibitem{M}
+E.~M.~Matveev.
+An explicit lower bound for a homogeneous rational linear form in the
+logarithms of algebraic numbers.~II.
+\emph{Izvestiya: Mathematics} \textbf{64}(6), 1217--1269 (2000).
+\doi{10.1070/IM2000v064n06ABEH000314}.
+
+\bibitem{O}
+S.~Onishchenko.
+\href{https://intsysmagazine.ru/published/2026/issue_4/30-4.pdf#page=121}{Nondeterministic state complexity of square root}.
+\emph{Intelligent Systems. Theory and Applications} \textbf{30}(4),
+121--122 (2026). Longer version:
+\mbox{\href{https://arxiv.org/abs/2605.02957}{arXiv:2605.02957}}.
+
+\bibitem{S}
+Y.~Shitov. \emph{Almost all Boolean matrices are prime}.
+Author-uploaded preprint (December 2024).
+Available at:
+\href{https://www.researchgate.net/publication/387219277_Almost_all_Boolean_matrices_are_prime}{ResearchGate}.
+\doi{10.13140/RG.2.2.28902.33603}.
+\end{thebibliography}
+\end{document}
